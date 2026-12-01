@@ -1,0 +1,15 @@
+# dependensi dan hasil build
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# berkas lingkungan lokal (jangan unggah kredensial)
+.env*
+!.env.example
+
+# berkas sistem dan log
+.DS_Store
+*.log
