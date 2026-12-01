@@ -8,6 +8,7 @@ function useStore() {
   const [user, setUser] = useState<string | null | undefined>(undefined);
   const [mood, setMood] = useState("Fokus");
   const [cur, setCur] = useState<Song>(SONGS[0]);
+  const [queue, setQueue] = useState<Song[]>(SONGS); // antrean putar: mix mood atau seluruh lagu
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
   const [lists, setLists] = useState<Lists>({ liked: [], saved: [], follow: [], history: [] });
@@ -49,8 +50,8 @@ function useStore() {
   function remember(s: Song) { setCat((c) => (c[s.id] ? c : { ...c, [s.id]: s })); }
   function seek(n: number) { setPos(n); if (audio.current && cur.src) audio.current.currentTime = n; }
   const songOf = (id: number) => cat[id] ?? SONGS.find((s) => s.id === id);
-  function play(s: Song) { remember(s); setCur(s); setPos(0); setPlaying(true); setLists((l) => ({ ...l, history: [s.id, ...l.history.filter((x) => x !== s.id)].slice(0, 10) })); }
-  function next(d: number) { const i = SONGS.findIndex((s) => s.id === cur.id); play(SONGS[(i + d + SONGS.length) % SONGS.length]); }
+  function play(s: Song, q?: Song[]) { remember(s); setQueue(q ?? SONGS); setCur(s); setPos(0); setPlaying(true); setLists((l) => ({ ...l, history: [s.id, ...l.history.filter((x) => x !== s.id)].slice(0, 10) })); }
+  function next(d: number) { const i = queue.findIndex((s) => s.id === cur.id); const j = i < 0 ? 0 : (i + d + queue.length) % queue.length; play(queue[j], queue); }
   function toggle(k: keyof Lists, id: number, ok: string, no: string) {
     const has = lists[k].includes(id);
     setLists({ ...lists, [k]: has ? lists[k].filter((x) => x !== id) : [...lists[k], id] });

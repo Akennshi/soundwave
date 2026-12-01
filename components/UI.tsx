@@ -24,12 +24,12 @@ export function Page({ title, children }: { title: string; children: ReactNode }
       : children}
   </>);
 }
-export function Row({ s }: { s: Song }) {
+export function Row({ s, queue }: { s: Song; queue?: Song[] }) {
   const { cur, play, lists, toggle, playing, remember } = useApp();
   const liked = lists.liked.includes(s.id), saved = lists.saved.includes(s.id);
   return (
     <li className={"row" + (s.id === cur.id ? " on" : "")}>
-      <button className="row-main" onClick={() => play(s)} aria-label={`Putar ${s.title} oleh ${s.artist}`}>
+      <button className="row-main" onClick={() => play(s, queue)} aria-label={`Putar ${s.title} oleh ${s.artist}`}>
         <span className="art" style={art(s)} /><span className="meta"><b>{s.title}</b><small>{s.artist} · {s.genre}</small></span>{s.id === cur.id && playing && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}<small className="dur">{fmt(s.dur)}</small>
       </button>
       <button className={"icon" + (liked ? " act" : "")} aria-pressed={liked} aria-label="Sukai" onClick={() => { remember(s); toggle("liked", s.id, "Ditambahkan ke lagu disukai", "Dihapus dari lagu disukai"); }}>♥</button>
@@ -37,6 +37,6 @@ export function Row({ s }: { s: Song }) {
     </li>
   );
 }
-export function List({ items, empty }: { items: Song[]; empty: string }) {
-  return items.length ? <ul className="list">{items.map((s) => <Row key={s.id} s={s} />)}</ul> : <div className="empty"><p>{empty}</p></div>;
+export function List({ items, empty, queue }: { items: Song[]; empty: string; queue?: Song[] }) {
+  return items.length ? <ul className="list">{items.map((s) => <Row key={s.id} s={s} queue={queue} />)}</ul> : <div className="empty"><p>{empty}</p></div>;
 }
